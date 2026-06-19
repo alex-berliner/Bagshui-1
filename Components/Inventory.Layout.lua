@@ -771,7 +771,13 @@ Bagshui:AddComponent(function()
         -- 2. Loop through all columns and decrease width of each by 1 (so long as that's possible and won't make it too tall).
         -- 3. See if everything fits now. If not, go back to step 2 unless all groups are now too tall, in which case, go back to step 1.
         -- (No need to do any of this unless there are too many items in the row to fit in the configured number of columns.)
-        while rowWidthInItems > maxColumns do
+        -- Bounded by totalItemsInRow to guarantee termination. When
+        -- maxColumns < numGroupsInRow the row can never fit (each group is at
+        -- least one item wide), so rowWidthInItems can never drop to maxColumns
+        -- and this previously spun forever, freezing the client. Once
+        -- rowHeightInItems reaches totalItemsInRow every group can be width 1,
+        -- so there's no benefit to looping further.
+        while rowWidthInItems > maxColumns and rowHeightInItems <= totalItemsInRow do
           rowHeightInItems = rowHeightInItems + 1
           repeat
             rowWidthInItems = 0
